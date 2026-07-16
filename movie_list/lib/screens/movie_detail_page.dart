@@ -29,12 +29,41 @@ class MovieDetailPage extends StatelessWidget {
                   movie.poster,
                   height: 350,
                   fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      height: 350,
+                      width: 230,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A3F54),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF1B98E0),
+                        ),
+                      ),
+                    );
+                  },
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       height: 350,
                       width: 230,
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.movie, size: 80, color: Colors.grey),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A3F54),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.movie, size: 80, color: Color(0xFF1B98E0)),
+                          SizedBox(height: 8),
+                          Text(
+                            'Image Unavailable',
+                            style: TextStyle(color: Colors.white54),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -52,13 +81,14 @@ class MovieDetailPage extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.amber,
+                    color: const Color(0xFFE2B616),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -84,12 +114,12 @@ class MovieDetailPage extends StatelessWidget {
             // Genre and Year
             Text(
               '${movie.genre} • ${movie.year}',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
-                color: Colors.grey[600],
+                color: Colors.white60,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
 
             // Detail Cards
             _buildDetailRow(Icons.access_time, 'Runtime', movie.runtime),
@@ -102,22 +132,37 @@ class MovieDetailPage extends StatelessWidget {
             _buildDetailRow(Icons.edit, 'Writer', movie.writer),
             _buildDetailRow(Icons.verified_user, 'Rated', movie.rated),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
 
-            // Plot
-            const Text(
-              'Plot',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+            // Plot Section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1B2838),
+                borderRadius: BorderRadius.circular(12),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              movie.plot,
-              style: const TextStyle(
-                fontSize: 16,
-                height: 1.5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Plot',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1B98E0),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    movie.plot,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.6,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 24),
@@ -134,7 +179,7 @@ class MovieDetailPage extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Colors.deepPurple),
+          Icon(icon, size: 20, color: const Color(0xFF1B98E0)),
           const SizedBox(width: 10),
           SizedBox(
             width: 80,
@@ -143,14 +188,14 @@ class MovieDetailPage extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
-                color: Colors.grey,
+                color: Colors.white54,
               ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 14),
+              style: const TextStyle(fontSize: 14, color: Colors.white),
             ),
           ),
         ],

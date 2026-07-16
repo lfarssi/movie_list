@@ -19,7 +19,40 @@ class MyApp extends StatelessWidget {
       title: 'Movie List',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF0D1B2A),
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF1B98E0),
+          secondary: Color(0xFF1B98E0),
+          surface: Color(0xFF1B2838),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF1B2838),
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+        cardTheme: const CardThemeData(
+          color: Color(0xFF1B2838),
+          elevation: 4,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF1B2838),
+          hintStyle: TextStyle(color: Colors.grey[500]),
+          prefixIconColor: Colors.grey[500],
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF2A3F54)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF2A3F54)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF1B98E0), width: 2),
+          ),
+        ),
         useMaterial3: true,
       ),
       home: const HomePage(),
@@ -74,10 +107,9 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Top Rated Movies',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          '🎬 Top Rated Movies',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
         ),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: Column(
         children: [
@@ -85,19 +117,15 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: TextField(
+              style: const TextStyle(color: Colors.white),
               onChanged: (value) {
                 setState(() {
                   _searchQuery = value;
                 });
               },
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Search movies by name...',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                filled: true,
-                fillColor: Colors.grey[100],
+                prefixIcon: Icon(Icons.search),
               ),
             ),
           ),
@@ -108,24 +136,39 @@ class _HomePageState extends State<HomePage> {
               future: _moviesFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: Color(0xFF1B98E0),
+                    ),
+                  );
                 }
 
                 if (snapshot.hasError) {
                   return Center(
-                    child: Text('Error loading movies: ${snapshot.error}'),
+                    child: Text(
+                      'Error loading movies: ${snapshot.error}',
+                      style: const TextStyle(color: Colors.redAccent),
+                    ),
                   );
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No movies found.'));
+                  return const Center(
+                    child: Text(
+                      'No movies found.',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  );
                 }
 
                 final filteredMovies = _filterMovies(snapshot.data!);
 
                 if (filteredMovies.isEmpty) {
                   return const Center(
-                    child: Text('No movies match your search.'),
+                    child: Text(
+                      'No movies match your search.',
+                      style: TextStyle(color: Colors.white70),
+                    ),
                   );
                 }
 
@@ -147,7 +190,6 @@ class _HomePageState extends State<HomePage> {
   Widget _buildMovieCard(BuildContext context, Movie movie) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -171,12 +213,42 @@ class _HomePageState extends State<HomePage> {
                   width: 70,
                   height: 100,
                   fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      width: 70,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A3F54),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF1B98E0),
+                        ),
+                      ),
+                    );
+                  },
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       width: 70,
                       height: 100,
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.movie, color: Colors.grey),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A3F54),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.movie, color: Color(0xFF1B98E0), size: 30),
+                          SizedBox(height: 4),
+                          Text(
+                            'No Image',
+                            style: TextStyle(color: Colors.white54, fontSize: 10),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -193,6 +265,7 @@ class _HomePageState extends State<HomePage> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -200,9 +273,9 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 4),
                     Text(
                       movie.genre,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 13,
-                        color: Colors.grey[600],
+                        color: Colors.white60,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -211,11 +284,11 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
 
-              // Rating
+              // Rating Badge
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.amber,
+                  color: const Color(0xFFE2B616),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
